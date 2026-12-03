@@ -4,17 +4,23 @@ Sistema de emprestimo de livros para a biblioteca do campus.
 
 ## Executar a interface
 
-Compile os arquivos Java e inicie a janela do sistema no Codespace:
+Inicie o MariaDB e, na raiz do repositório, compile e execute a janela
+principal. As variáveis locais de conexão ficam em `bibliotech/.env`:
 
 ```sh
-javac *.java
-java TelaBiblioteca
+mkdir -p /tmp/bibliotech-build
+javac -cp "bibliotech/lib/*" -d /tmp/bibliotech-build bibliotech/*.java
+set -a
+. bibliotech/.env
+set +a
+java -cp "/tmp/bibliotech-build:bibliotech/lib/*" TelaBiblioteca
 ```
 
 A interface permite consultar o acervo, emprestar e devolver livros. Ela inicia
 com livros e leitores de demonstração; os dados ficam na memória e voltam ao
-estado inicial quando o programa é reiniciado. O Codespace encaminha a porta
-6080 para a área de trabalho remota.
+estado inicial quando o programa é reiniciado. O botão **Consultar livros**
+abre a janela JDBC com os registros persistidos no MariaDB. O Codespace
+encaminha a porta 6080 para a área de trabalho remota.
 
 ​
 ## 1. O projeto
@@ -104,8 +110,8 @@ inválidas. Resultado esperado: **12 passaram, 0 falharam**.
   leitores; inicia com dados de demonstração.
 - **RNF02:** não há autenticação nem controle de perfil de bibliotecário na tela.
 - A `TelaBiblioteca` ainda usa a `Biblioteca` em memória; seus dados voltam ao
-  estado inicial quando o programa é fechado. O `LivroDAO` ainda não está
-  integrado à interface.
+  estado inicial quando o programa é fechado. A janela separada `TelaLivros`
+  consulta os dados persistidos por meio do `LivroDAO`.
 - A busca de livros exige o título exato, inclusive maiúsculas e minúsculas.
 
 ## 9. Persistência de livros
@@ -133,9 +139,9 @@ O arquivo de preparação é um modelo: substitua o marcador de senha antes de
 executá-lo e nunca salve uma senha real nele. As credenciais deste ambiente
 ficam no arquivo local ignorado `bibliotech/.env`.
 
-A classe `Livro` permanece sem um campo `id`; nesta etapa ela não foi alterada.
-Os imports de `ResultSet`, `ArrayList` e `List` em `LivroDAO` preparam a classe
-para os métodos de consulta da próxima etapa.
+A classe `Livro` possui um campo `id` para representar o identificador gerado
+pelo banco, além do construtor original usado pelos livros em memória. O
+`LivroDAO` inclui os métodos JDBC para listar e buscar livros como objetos.
 
 Para validar a conexão no Codespace, a partir da raiz do repositório:
 
@@ -159,8 +165,8 @@ O teste adiciona `O Pequeno Príncipe` e `O Hobbit`, atualiza o primeiro e
 exclui o segundo. A consulta SQL no teste serve apenas para localizar IDs e
 confirmar os resultados; INSERT, UPDATE e DELETE passam pelo `LivroDAO`.
 
-A interface gráfica continua usando a `Biblioteca` em memória até que o DAO
-seja integrado.
+`TelaBiblioteca` continua usando a `Biblioteca` em memória. A nova janela
+`TelaLivros` consulta os livros persistidos por meio do `LivroDAO`.
 
 ## 10. Consulta de livros
 
@@ -179,3 +185,31 @@ consultar um único registro. Retorna um objeto `Livro` ou `null` se não
 encontrar o ID. `TesteBuscarLivro` permite repetir buscas até receber `0` e
 exibe os atributos do objeto; a consulta usa o mesmo classpath JDBC e as
 mesmas variáveis de ambiente de `TesteConexao`.
+
+## 12. Janela de consulta de livros
+
+`TelaLivros` apresenta ID, título, autor e ano em uma tabela não editável.
+Abra-a pelo botão **Consultar livros** na `TelaBiblioteca` ou execute sua
+classe diretamente. Use **Atualizar listagem** ou **Mostrar todos** para
+consultar novamente o MariaDB, ou informe um ID positivo para buscar um
+registro específico.
+Compile e execute a partir da raiz do repositório, com o MariaDB ativo:
+
+```sh
+mkdir -p /tmp/bibliotech-build
+javac -cp "bibliotech/lib/*" -d /tmp/bibliotech-build bibliotech/*.java
+set -a
+. bibliotech/.env
+set +a
+java -cp "/tmp/bibliotech-build:bibliotech/lib/*" TelaLivros
+```
+
+Essa janela é separada da `TelaBiblioteca`, que continua demonstrando os
+empréstimos em memória.
+
+### Busca parcial por título
+
+O campo **Título** pesquisa trechos do título com `LIKE` e
+`PreparedStatement`; todos os resultados são exibidos em ordem alfabética.
+Pressionar Enter inicia a busca, **Limpar título** esvazia o campo e
+**Mostrar todos** restaura a listagem completa.

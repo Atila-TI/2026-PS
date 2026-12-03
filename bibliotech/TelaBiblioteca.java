@@ -49,14 +49,19 @@ public class TelaBiblioteca extends JFrame {
         JButton botaoEmprestar = new JButton("Emprestar");
         JButton botaoDevolver = new JButton("Devolver");
         JButton botaoAtualizar = new JButton("Atualizar acervo");
+        JButton botaoConsultar = new JButton("Consultar livros");
 
         botaoEmprestar.addActionListener(evento -> emprestar());
         botaoDevolver.addActionListener(evento -> devolver());
         botaoAtualizar.addActionListener(evento -> atualizarAcervo());
+        botaoConsultar.addActionListener(
+            evento -> new TelaLivros().setVisible(true)
+        );
 
         botoes.add(botaoEmprestar);
         botoes.add(botaoDevolver);
         botoes.add(botaoAtualizar);
+        botoes.add(botaoConsultar);
         add(botoes, BorderLayout.SOUTH);
 
         atualizarAcervo();
