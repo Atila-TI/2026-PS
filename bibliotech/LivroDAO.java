@@ -65,10 +65,10 @@ public class LivroDAO {
         }
     }
 
-    public List<String> listarLivros() {
-        List<String> livros = new ArrayList<>();
+    public List<Livro> listarLivros() {
+        List<Livro> livros = new ArrayList<>();
         String sql =
-            "SELECT id, titulo, autor, ano FROM livros ORDER BY ano DESC";
+            "SELECT id, titulo, autor, ano FROM livros ORDER BY titulo";
 
         try (Connection conexao = Conexao.conectar();
              PreparedStatement comando = conexao.prepareStatement(sql);
@@ -79,8 +79,7 @@ public class LivroDAO {
                 String autor = resultado.getString("autor");
                 int ano = resultado.getInt("ano");
 
-                String livro = id + " - " + titulo + " - "
-                    + autor + " (" + ano + ")";
+                Livro livro = new Livro(id, titulo, autor, ano);
                 livros.add(livro);
             }
         } catch (SQLException e) {
@@ -90,7 +89,7 @@ public class LivroDAO {
         return livros;
     }
 
-    public String buscarLivroPorId(int id) {
+    public Livro buscarLivroPorId(int id) {
         String sql =
             "SELECT id, titulo, autor, ano FROM livros WHERE id = ?";
 
@@ -105,8 +104,7 @@ public class LivroDAO {
                     String autor = resultado.getString("autor");
                     int ano = resultado.getInt("ano");
 
-                    return codigo + " - " + titulo + " - "
-                        + autor + " (" + ano + ")";
+                    return new Livro(codigo, titulo, autor, ano);
                 }
             }
         } catch (SQLException e) {

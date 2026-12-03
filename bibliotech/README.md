@@ -165,14 +165,17 @@ seja integrado.
 ## 10. Consulta de livros
 
 `LivroDAO.listarLivros()` consulta as colunas `id`, `titulo`, `autor` e `ano`
-com JDBC, percorre o `ResultSet` e devolve uma `List<String>`. A consulta está
-ordenada por ano de publicação decrescente. Para executar `TesteListarLivros`,
-compile com o driver MariaDB no classpath e carregue as variáveis de
-`bibliotech/.env`, como no comando de `TesteConexao` acima.
+com JDBC, percorre o `ResultSet` e devolve uma `List<Livro>`. O identificador
+do banco é guardado no objeto `Livro`, sem alterar o construtor usado pela
+biblioteca em memória. A consulta está ordenada pelo título. `TesteListarLivros`
+exibe os livros publicados a partir de 2000; compile com o driver MariaDB no
+classpath e carregue as variáveis de `bibliotech/.env`, como no comando de
+`TesteConexao` acima.
 
 ## 11. Busca por identificador
 
 `LivroDAO.buscarLivroPorId(int id)` utiliza `WHERE id = ?` e `setInt()` para
-consultar um único registro. Retorna sua descrição ou `null` se não encontrar
-o ID. `TesteBuscarLivro` permite repetir buscas até receber `0`; a consulta
-usa o mesmo classpath JDBC e as mesmas variáveis de ambiente de `TesteConexao`.
+consultar um único registro. Retorna um objeto `Livro` ou `null` se não
+encontrar o ID. `TesteBuscarLivro` permite repetir buscas até receber `0` e
+exibe os atributos do objeto; a consulta usa o mesmo classpath JDBC e as
+mesmas variáveis de ambiente de `TesteConexao`.

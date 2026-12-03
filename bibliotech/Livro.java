@@ -8,6 +8,7 @@
 public class Livro {
 
     // ATRIBUTOS: a faixa do meio da caixa, um por linha, todos private.
+    private int id;
     private String titulo;
     private String autor;
     private int ano;
@@ -15,6 +16,11 @@ public class Livro {
 
     // CONSTRUTOR: preenche a ficha do livro no momento do "new".
     public Livro(String titulo, String autor, int ano) {
+        this(0, titulo, autor, ano);
+    }
+
+    public Livro(int id, String titulo, String autor, int ano) {
+        this.id = id;
         this.titulo = titulo;
         this.autor = autor;
         this.ano = ano;
@@ -22,6 +28,14 @@ public class Livro {
     }
 
     // GETTERS: as janelas de leitura.
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
     public String getTitulo() {
         return titulo;
     }
