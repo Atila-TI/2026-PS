@@ -169,3 +169,10 @@ com JDBC, percorre o `ResultSet` e devolve uma `List<String>`. A consulta está
 ordenada por ano de publicação decrescente. Para executar `TesteListarLivros`,
 compile com o driver MariaDB no classpath e carregue as variáveis de
 `bibliotech/.env`, como no comando de `TesteConexao` acima.
+
+## 11. Busca por identificador
+
+`LivroDAO.buscarLivroPorId(int id)` utiliza `WHERE id = ?` e `setInt()` para
+consultar um único registro. Retorna sua descrição ou `null` se não encontrar
+o ID. `TesteBuscarLivro` permite repetir buscas até receber `0`; a consulta
+usa o mesmo classpath JDBC e as mesmas variáveis de ambiente de `TesteConexao`.
