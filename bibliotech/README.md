@@ -114,7 +114,9 @@ inválidas. Resultado esperado: **12 passaram, 0 falharam**.
 na tabela `livros` (colunas `id`, `titulo`, `autor` e `ano`). Cada método usa
 `PreparedStatement` e retorna `true` quando o banco informa que ao menos um
 registro foi alterado. O arquivo `sql/setup.sql.example` mantém os comandos
-para criar o banco, o usuário e a tabela.
+para criar o banco, o usuário e a tabela, além de inserir os três livros de
+referência somente quando seus títulos ainda não existem. Os IDs são gerados
+pelo banco e podem variar entre ambientes.
 
 A conexão atual está configurada para MariaDB em `localhost:3306/bibliotech`.
 Ela lê as credenciais das variáveis de ambiente `DB_USER` e `DB_PASSWORD`. O
@@ -130,6 +132,10 @@ cp /usr/share/java/mariadb-java-client.jar bibliotech/lib/
 O arquivo de preparação é um modelo: substitua o marcador de senha antes de
 executá-lo e nunca salve uma senha real nele. As credenciais deste ambiente
 ficam no arquivo local ignorado `bibliotech/.env`.
+
+A classe `Livro` permanece sem um campo `id`; nesta etapa ela não foi alterada.
+Os imports de `ResultSet`, `ArrayList` e `List` em `LivroDAO` preparam a classe
+para os métodos de consulta da próxima etapa.
 
 Para validar a conexão no Codespace, a partir da raiz do repositório:
 
@@ -155,3 +161,11 @@ confirmar os resultados; INSERT, UPDATE e DELETE passam pelo `LivroDAO`.
 
 A interface gráfica continua usando a `Biblioteca` em memória até que o DAO
 seja integrado.
+
+## 10. Consulta de livros
+
+`LivroDAO.listarLivros()` consulta as colunas `id`, `titulo`, `autor` e `ano`
+com JDBC, percorre o `ResultSet` e devolve uma `List<String>`. A consulta está
+ordenada por ano de publicação decrescente. Para executar `TesteListarLivros`,
+compile com o driver MariaDB no classpath e carregue as variáveis de
+`bibliotech/.env`, como no comando de `TesteConexao` acima.

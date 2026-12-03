@@ -19,3 +19,21 @@ CREATE TABLE IF NOT EXISTS livros (
     autor VARCHAR(100) NOT NULL,
     ano INT NOT NULL
 );
+
+INSERT INTO livros (titulo, autor, ano)
+SELECT 'Dom Casmurro', 'Machado de Assis', 1899
+WHERE NOT EXISTS (
+    SELECT 1 FROM livros WHERE titulo = 'Dom Casmurro'
+);
+
+INSERT INTO livros (titulo, autor, ano)
+SELECT 'O Pequeno Príncipe', 'Antoine de Saint-Exupéry', 1943
+WHERE NOT EXISTS (
+    SELECT 1 FROM livros WHERE titulo = 'O Pequeno Príncipe'
+);
+
+INSERT INTO livros (titulo, autor, ano)
+SELECT 'Capitães da Areia', 'Jorge Amado', 1937
+WHERE NOT EXISTS (
+    SELECT 1 FROM livros WHERE titulo = 'Capitães da Areia'
+);
