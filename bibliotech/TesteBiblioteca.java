@@ -9,6 +9,15 @@ public class TesteBiblioteca {
 
         System.out.println("--- Acervo ---");
         biblioteca.listarAcervo();
+        String acervoInicial = biblioteca.obterAcervoComoTexto();
+        if (!acervoInicial.contains("Dom Casmurro")
+                || !acervoInicial.contains("disponivel")) {
+            throw new AssertionError("O acervo em texto deve mostrar livros e disponibilidade.");
+        }
+        if (!new Biblioteca().obterAcervoComoTexto()
+                .equals("Nenhum livro cadastrado.")) {
+            throw new AssertionError("Uma biblioteca sem livros deve informar que o acervo esta vazio.");
+        }
 
         System.out.println("Acha: " + biblioteca.buscarLivro("Dom Casmurro"));
         System.out.println("Nao acha: " + biblioteca.buscarLivro("O Cortico"));
@@ -16,6 +25,11 @@ public class TesteBiblioteca {
 
         System.out.println("Pedro pega Dom Casmurro: "
             + biblioteca.emprestar("Dom Casmurro", "2026010"));
+        String acervoAposEmprestimo = biblioteca.obterAcervoComoTexto();
+        if (!acervoAposEmprestimo.contains("Dom Casmurro")
+                || !acervoAposEmprestimo.contains("emprestado")) {
+            throw new AssertionError("O texto do acervo deve refletir o emprestimo.");
+        }
         System.out.println("Ana tenta o mesmo livro: "
             + biblioteca.emprestar("Dom Casmurro", "2026011"));
         System.out.println("Pedro acima do limite: "
@@ -24,6 +38,10 @@ public class TesteBiblioteca {
             + biblioteca.emprestar("O Cortico", "2026011"));
 
         System.out.println("Devolucao: " + biblioteca.devolver("Dom Casmurro"));
+        if (!biblioteca.obterAcervoComoTexto().contains(
+                "Dom Casmurro (Machado de Assis, 1899) - disponivel")) {
+            throw new AssertionError("O acervo deve mostrar disponibilidade apos a devolucao.");
+        }
         System.out.println("Segunda devolucao: "
             + biblioteca.devolver("Dom Casmurro"));
         System.out.println("Ana pega Dom Casmurro: "

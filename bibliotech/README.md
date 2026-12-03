@@ -1,6 +1,21 @@
 # BiblioTech
 ​
 Sistema de emprestimo de livros para a biblioteca do campus.
+
+## Executar a interface
+
+Compile os arquivos Java e inicie a janela do sistema no Codespace:
+
+```sh
+javac *.java
+java TelaBiblioteca
+```
+
+A interface permite consultar o acervo, emprestar e devolver livros. Ela inicia
+com livros e leitores de demonstração; os dados ficam na memória e voltam ao
+estado inicial quando o programa é reiniciado. O Codespace encaminha a porta
+6080 para a área de trabalho remota.
+
 ​
 ## 1. O projeto
 ​
@@ -51,3 +66,92 @@ Sistema de emprestimo de livros para a biblioteca do campus.
 
 - Livro ganhou o atributo disponivel: boolean, porque estaDisponivel() precisa.
 - Leitor ganhou livrosEmMaos: int, porque podePegarEmprestado() compara com o limite.
+
+## 6. Executar os testes
+
+Dentro de `bibliotech/`, compile e execute os testes do modelo:
+
+```sh
+mkdir -p /tmp/bibliotech-build
+javac -d /tmp/bibliotech-build *.java
+java -cp /tmp/bibliotech-build TesteBiblioteca
+java -cp /tmp/bibliotech-build TesteRequisitos
+```
+
+Para abrir a interface, use `java TelaBiblioteca` no Codespace com a área de
+trabalho remota disponível na porta 6080.
+
+## 7. Verificação dos requisitos
+
+`TesteRequisitos` executa 12 verificações: cadastro e busca de livro e leitor,
+disponibilidade, empréstimo, limite do leitor, devolução e rejeição de operações
+inválidas. Resultado esperado: **12 passaram, 0 falharam**.
+
+| Requisito | Verificação | Resultado |
+|---|---|---|
+| RF01 | Livro cadastrado aparece na busca. | OK |
+| RF02 | Leitor cadastrado aparece na busca. | OK |
+| RF03 | Livro novo está disponível e título ausente não é encontrado. | OK |
+| RF04 | Devolução ativa é aceita, reabre disponibilidade e não pode ser repetida. | OK |
+| RF05 | Empréstimo válido é aceito; indisponibilidade e limite são respeitados. | OK |
+| RF06 | Reserva de livro. | Ainda não implementado. |
+
+## 8. Limites conhecidos
+
+- **HU05:** o sistema não lista empréstimos atrasados nem calcula atraso.
+- **HU06 / RF06:** não há reserva de livros.
+- **RF01 / RF02:** a interface não oferece formulários para cadastrar livros ou
+  leitores; inicia com dados de demonstração.
+- **RNF02:** não há autenticação nem controle de perfil de bibliotecário na tela.
+- A `TelaBiblioteca` ainda usa a `Biblioteca` em memória; seus dados voltam ao
+  estado inicial quando o programa é fechado. O `LivroDAO` ainda não está
+  integrado à interface.
+- A busca de livros exige o título exato, inclusive maiúsculas e minúsculas.
+
+## 9. Persistência de livros
+
+`LivroDAO` oferece operações JDBC para adicionar, atualizar e excluir livros
+na tabela `livros` (colunas `id`, `titulo`, `autor` e `ano`). Cada método usa
+`PreparedStatement` e retorna `true` quando o banco informa que ao menos um
+registro foi alterado. O arquivo `sql/setup.sql.example` mantém os comandos
+para criar o banco, o usuário e a tabela.
+
+A conexão atual está configurada para MariaDB em `localhost:3306/bibliotech`.
+Ela lê as credenciais das variáveis de ambiente `DB_USER` e `DB_PASSWORD`. O
+driver está em `lib/mariadb-java-client.jar`. Para instalar e copiar o driver
+no Codespace, a partir da raiz do repositório:
+
+```sh
+sudo apt-get update
+sudo apt-get install -y libmariadb-java
+cp /usr/share/java/mariadb-java-client.jar bibliotech/lib/
+```
+
+O arquivo de preparação é um modelo: substitua o marcador de senha antes de
+executá-lo e nunca salve uma senha real nele. As credenciais deste ambiente
+ficam no arquivo local ignorado `bibliotech/.env`.
+
+Para validar a conexão no Codespace, a partir da raiz do repositório:
+
+```sh
+mkdir -p /tmp/bibliotech-build
+javac -cp bibliotech/lib/mariadb-java-client.jar \
+  -d /tmp/bibliotech-build bibliotech/*.java
+set -a
+. bibliotech/.env
+set +a
+java -cp "/tmp/bibliotech-build:bibliotech/lib/mariadb-java-client.jar" TesteConexao
+```
+
+Com o banco e a tabela preparados, execute uma vez o desafio CRUD:
+
+```sh
+java -cp "/tmp/bibliotech-build:bibliotech/lib/mariadb-java-client.jar" TesteLivroDAO
+```
+
+O teste adiciona `O Pequeno Príncipe` e `O Hobbit`, atualiza o primeiro e
+exclui o segundo. A consulta SQL no teste serve apenas para localizar IDs e
+confirmar os resultados; INSERT, UPDATE e DELETE passam pelo `LivroDAO`.
+
+A interface gráfica continua usando a `Biblioteca` em memória até que o DAO
+seja integrado.

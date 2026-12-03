@@ -28,6 +28,18 @@ public class Biblioteca {
         }
     }
 
+    public String obterAcervoComoTexto() {
+        if (livros.isEmpty()) {
+            return "Nenhum livro cadastrado.";
+        }
+
+        StringBuilder texto = new StringBuilder();
+        for (int i = 0; i < livros.size(); i++) {
+            texto.append(livros.get(i)).append('\n');
+        }
+        return texto.toString();
+    }
+
     // Devolve o livro achado, ou null se o titulo nao esta no acervo.
     public Livro buscarLivro(String titulo) {
         for (int i = 0; i < livros.size(); i++) {

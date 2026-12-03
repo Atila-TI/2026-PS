@@ -1,0 +1,21 @@
+CREATE DATABASE IF NOT EXISTS bibliotech
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+
+-- Replace the placeholder with a strong local password before executing.
+CREATE USER IF NOT EXISTS
+    'bibliotech'@'localhost'
+    IDENTIFIED BY 'REPLACE_WITH_A_STRONG_PASSWORD';
+
+GRANT SELECT, INSERT, UPDATE, DELETE
+ON bibliotech.*
+TO 'bibliotech'@'localhost';
+
+USE bibliotech;
+
+CREATE TABLE IF NOT EXISTS livros (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    titulo VARCHAR(150) NOT NULL,
+    autor VARCHAR(100) NOT NULL,
+    ano INT NOT NULL
+);

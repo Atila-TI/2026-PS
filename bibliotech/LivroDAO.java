@@ -7,33 +7,58 @@ public class LivroDAO {
     public boolean adicionarLivro(
         String titulo,
         String autor,
-        int ano) {
+        int ano
+    ) {
+        String sql =
+            "INSERT INTO livros (titulo, autor, ano) VALUES (?, ?, ?)";
 
-    String sql =
-        "INSERT INTO livros (titulo, autor, ano) " +
-        "VALUES (?, ?, ?)";
+        try (Connection conexao = Conexao.conectar();
+             PreparedStatement comando = conexao.prepareStatement(sql)) {
+            comando.setString(1, titulo);
+            comando.setString(2, autor);
+            comando.setInt(3, ano);
 
-    try (Connection conexao = Conexao.conectar();
-         PreparedStatement comando =
-             conexao.prepareStatement(sql)) {
-
-        comando.setString(1, titulo);
-        comando.setString(2, autor);
-        comando.setInt(3, ano);
-
-        int linhas = comando.executeUpdate();
-
-        return linhas > 0;
-
-    } catch (SQLException e) {
-
-        System.out.println(
-            "Erro ao adicionar livro: " +
-            e.getMessage()
-        );
-
-        return false;
+            return comando.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Erro ao adicionar livro: " + e.getMessage());
+            return false;
+        }
     }
-}
 
+    public boolean atualizarLivro(
+        int id,
+        String titulo,
+        String autor,
+        int ano
+    ) {
+        String sql =
+            "UPDATE livros SET titulo = ?, autor = ?, ano = ? WHERE id = ?";
+
+        try (Connection conexao = Conexao.conectar();
+             PreparedStatement comando = conexao.prepareStatement(sql)) {
+            comando.setString(1, titulo);
+            comando.setString(2, autor);
+            comando.setInt(3, ano);
+            comando.setInt(4, id);
+
+            return comando.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Erro ao atualizar livro: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public boolean excluirLivro(int id) {
+        String sql = "DELETE FROM livros WHERE id = ?";
+
+        try (Connection conexao = Conexao.conectar();
+             PreparedStatement comando = conexao.prepareStatement(sql)) {
+            comando.setInt(1, id);
+
+            return comando.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Erro ao excluir livro: " + e.getMessage());
+            return false;
+        }
+    }
 }

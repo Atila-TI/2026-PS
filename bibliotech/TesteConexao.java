@@ -12,12 +12,19 @@ public class TesteConexao {
                 throw new SQLException("A conexão com o banco não é válida.");
             }
 
+            String banco = conexao.getCatalog();
+            if (!"bibliotech".equals(banco)) {
+                throw new SQLException(
+                    "Banco inesperado: " + banco
+                );
+            }
+
             System.out.println(
                 "Conexão realizada com sucesso!"
             );
 
             System.out.println(
-                "Banco: bibliotech"
+                "Banco: " + banco
             );
 
         } catch (SQLException e) {
